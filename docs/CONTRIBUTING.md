@@ -13,16 +13,48 @@ Install Terraform, OpenTofu, Bun, pre-commit, terraform-docs, and TFLint, then r
 The hooks format Terraform, regenerate root-module documentation, validate configurations,
 and check workflows, spelling, Markdown, and secrets. Shared configuration lives in `.github/linters/`.
 
-Run `terraform init -backend=false`, `terraform validate`, and `terraform test`
-(or the equivalent `tofu` commands). Initialize and validate examples, child modules, and test helpers too.
+CI covers Terraform 1.7.5/1.16.6 and OpenTofu 1.8.8/1.13.1.
+These versions test module compatibility. Providers may use a different test matrix.
+CI discovers directories from tracked files. Stage new files before checking discovery.
+
+Run `terraform init -backend=false`, `terraform validate` and `terraform test` from the root.
+Repeat with `tofu` in place of `terraform`.
+Initialize and validate both examples and `tests/setup/` separately.
 Use `tests/*.tftest.hcl` for native test cases and `tests/setup/main.tf` for shared setup.
 Follow the [Terraform testing tutorial][testing_tutorial].
 Mock the `minio` provider so tests run without cloud credentials or live infrastructure.
+Cover map identity, defaults, optional settings, policy ownership, computed values and cross-resource validation.
 Assert observable behavior and compatibility guarantees instead of repeating implementation details.
 
-Keep generated provider coverage in [SCHEMA.md](SCHEMA.md).
-Use the Formr commands in the [upgrade guide][upgrading] to regenerate and check the report.
-Document resource ownership and reasons for omissions in [ARCHITECTURE.md](ARCHITECTURE.md).
+### Generated documentation
+
+Regenerate the [schema report](SCHEMA.md) when providers or module interfaces change.
+Use the engine and provider versions recorded in each report's provenance.
+Run these commands from the repository root after initialization.
+
+```sh
+terraform-docs -c .github/linters/.terraform-docs.yml .
+formr schema . -o docs/SCHEMA.md
+formr check . --report docs/SCHEMA.md
+```
+
+Formr's default policy checks for a complete inventory and unresolved analysis. Strict interface checks and
+exception annotations are still unavailable. Review mappings and defaults yourself. A passing check cannot
+tell you whether an omission is intentional. Document ownership and omissions in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Keep provider configuration in the calling root. Let the provider assign resource IDs and other computed attributes.
+
+Review [provider restrictions](ARCHITECTURE.md#left-out) alongside the report. Formr cannot verify backend
+support. SDK resource IDs identify existing objects for import. The module returns computed IDs, ARNs and URLs.
+
+## Live acceptance
+
+Review costs and create disposable buckets in Hetzner Object Storage. Check a second no-change
+plan, policy/public/private transitions, versioning, rule updates/removal, imports, and teardown.
+Verify the configured region is used for both the endpoint and request signing.
+Test nonempty-bucket deletion only with disposable objects and an explicit `force_destroy` opt-in.
+Keep locking tests separate: retention can prevent teardown even with force destruction enabled.
+Never use production buckets for destructive acceptance tests.
 
 ## Documentation style
 
@@ -56,6 +88,10 @@ Manual Release runs may omit the SHA to release the selected branch head; use a 
 semantic-release uses `.releaserc` and conventional commits to publish release notes, tags,
 and the changelog. Configure repository rules to allow its authorized release writes.
 The selected branch must contain a version tag. Include tests for changes to module behavior.
+
+Document changes to engine and provider requirements, inputs, defaults, outputs, map keys and resource
+addresses in the [upgrade guide][upgrading]. Explain replacements and provide `moved` blocks or explicit
+migration steps when addresses change. Keep resource names and keys stable where possible.
 
 ## ℹ️ Commit Message Format
 

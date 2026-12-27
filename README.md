@@ -148,22 +148,8 @@ the private creation baseline even when a separate policy grants public access.
 - Changing an exact name replaces storage without migrating objects. Generated prefixes are
   create-only; changing a prefix may not replace or rename an existing bucket.
 
-## Import
-
-Configure the matching bucket entry, then import it using its existing name:
-
-```hcl
-import {
-  to = module.storage.minio_s3_bucket.current["documents"]
-  id = "my-company-storage-documents"
-}
-```
-
-Import existing configured child resources separately, also using the bucket name. For example:
-`module.storage.minio_s3_bucket_versioning.current["documents"]` and
-`module.storage.minio_s3_bucket_policy.current["documents"]`. CORS, lifecycle, and object-lock
-configuration support the same import identifier. Import before applying to an existing bucket;
-creating it afresh can overwrite its existing policy with the private creation baseline.
+[Import an existing bucket and its settings](docs/UPGRADING.md#taking-over-existing-resources) before applying.
+Creating the bucket again can overwrite its policy with the private creation defaults.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
@@ -212,8 +198,8 @@ creating it afresh can overwrite its existing policy with the private creation b
 
 ## Contributing
 
-See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for local checks and contribution guidelines, and
-[UPGRADING.md](docs/UPGRADING.md) for compatibility and live acceptance checks.
+Read the [upgrade guide](docs/UPGRADING.md) before changing versions.
+See the [contribution guide](docs/CONTRIBUTING.md#development-checks) for development checks and live acceptance.
 The [architecture guide](docs/ARCHITECTURE.md) explains resource ownership and omissions.
 The [generated schema report](docs/SCHEMA.md) lists the provider fields.
 

@@ -29,7 +29,7 @@ Run the full gate before every commit and run it again after a hook modifies fil
 - Ask before adding any dependency, with its version, license, transitive cost and the standard-library alternative.
 - Documents describe the project as it is. Maintainer history and decision narratives do not belong in this repository.
 - Keep the Registry README in plain Markdown. Include a self-contained Usage example and link runnable examples.
-  Generate the reference tables and provider coverage with the tools in `docs/UPGRADING.md`. Never hand-edit their output.
+  Generate the reference tables and provider coverage as described under "Development checks" in `docs/CONTRIBUTING.md`. Never hand-edit their output.
 - American English throughout.
 
 ## Readable code
@@ -51,7 +51,7 @@ A person has to be able to read and audit everything here.
   Names and policy JSON may be computed. Replace whole fields when overriding defaults and preserve false, zero and empty lists.
 - Keep the private creation baseline. Give one policy resource ownership of public or custom access. Never combine both.
   Setting `create = false` plans deletion. Object locking is a creation-time choice and retention can prevent deletion.
-- Configure the Hetzner endpoint and matching signing region in the caller. Check `docs/UPGRADING.md` before exposing
+- Configure the Hetzner endpoint and matching signing region in the caller. Check the restrictions in `docs/ARCHITECTURE.md` before exposing
   MinIO fields because Hetzner supports only a subset. Keep bucket objects and convenience outputs keyed alike.
 - Stage new Terraform files before testing directory discovery. Use native tests with a mocked `minio` provider.
   Keep live acceptance separate and leave infrastructure changes to the owner.
