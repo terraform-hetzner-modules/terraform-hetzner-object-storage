@@ -25,22 +25,8 @@ Generate coverage with `formr schema . -o docs/SCHEMA.md`, then run
 Provider arguments are caller-owned; computed IDs/ARNs/URLs are outputs. SDK resource `id` fields
 are provider-managed/import identifiers rather than creation inputs.
 
-## Deliberate schema restrictions
-
-| Resource field                                          | Reason                                                                                      |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `minio_s3_bucket.acl`                                   | Fixed private creation baseline; public/custom access has a single policy resource owner.   |
-| `minio_s3_bucket.quota`                                 | Uses the MinIO admin API, unavailable on Hetzner.                                           |
-| `minio_s3_bucket.tags`                                  | Bucket tagging is unsupported by Hetzner; examples disable provider tagging operations.     |
-| Versioning `exclude_folders`, `excluded_prefixes`       | MinIO-specific extensions to S3 versioning.                                                 |
-| Lifecycle `transition`, `noncurrent_version_transition` | Hetzner does not expose storage-class transitions.                                          |
-| Lifecycle `newer_noncurrent_versions`                   | Hetzner only supports `NoncurrentDays` for noncurrent expiration.                           |
-| Object lock `object_lock_enabled`                       | Always Enabled when default retention is managed; locking is a creation-time bucket choice. |
-
-No credential/IAM/admin, encryption, replication, notification, quota, or redundant retention/anonymous
-access resources are wrapped. Lifecycle filters still support object tags; this is distinct from
-unsupported bucket tagging. Formr records omitted fields truthfully; its inventory check is not a
-certificate of complete provider or backend coverage.
+Review the [provider restrictions](ARCHITECTURE.md#left-out) alongside the report.
+Formr checks inventory completeness, but cannot verify backend support.
 
 ## Live acceptance
 
@@ -54,4 +40,3 @@ Never use production buckets for destructive acceptance tests.
 Changing exact bucket names replaces storage without migrating data. Preserve map keys to preserve
 Terraform resource addresses. Object locking is irreversible and the provider does not replace a
 bucket when its flag changes. Read the README before removing managed optional configurations.
-The provider's bucket read does not reconcile out-of-band ACL policies; managed policy resources do.

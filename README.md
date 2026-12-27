@@ -109,10 +109,7 @@ credentials belong in the provider configuration.
 `policy = { json = jsonencode(...) }` instead. Use a single custom document when combining public
 access and other permissions. Custom policies and `public-read` cannot be enabled together.
 
-The provider implements its ACL setting through bucket policies. The module uses a fixed private
-creation baseline and a separate policy resource for subsequent public/custom access. Returning to
-`private` or disabling a custom policy deletes that managed policy. A default private bucket without
-a managed policy does not reconcile policies added outside Terraform.
+Returning to `private` or disabling a custom policy deletes that managed policy.
 
 Use exact bucket names in custom policy ARNs (`arn:aws:s3:::<bucket-name>/*`); referencing this module's
 outputs in its own inputs creates a dependency cycle. Generated names cannot be referenced in a
@@ -137,8 +134,8 @@ reject. Removing retention settings does not remove existing objects' individual
 
 ### Referencing buckets
 
-`names`, `ids`, `arns`, `urls`, and complete `buckets` attributes use the caller's map keys. Outputs
-wait for all managed bucket settings. Use `module.storage.names.documents` to reference a bucket.
+`names`, `ids`, `arns`, `urls`, and complete `buckets` attributes use the caller's map keys.
+Use `module.storage.names.documents` to reference a bucket.
 `urls` contains provider-reported path-style URLs, not hostnames. The raw `buckets` attributes include
 the private creation baseline even when a separate policy grants public access.
 
@@ -150,10 +147,6 @@ the private creation baseline even when a separate policy grants public access.
   was enabled before removal. Retention may still prevent deletion, including with force destruction.
 - Changing an exact name replaces storage without migrating objects. Generated prefixes are
   create-only; changing a prefix may not replace or rename an existing bucket.
-- Bucket tags, MinIO admin quotas, replication, storage-class transitions, newer-noncurrent-version
-  counts, and MinIO-specific versioning exclusions are not exposed. See
-  [Hetzner's supported actions](https://docs.hetzner.com/storage/object-storage/supported-actions/).
-- Credentials, object uploads, and Terraform backend configuration are managed outside this module.
 
 ## Import
 
@@ -220,8 +213,9 @@ creating it afresh can overwrite its existing policy with the private creation b
 ## Contributing
 
 See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for local checks and contribution guidelines, and
-[UPGRADING.md](docs/UPGRADING.md) for compatibility and live acceptance checks. The generated
-[schema report](docs/SCHEMA.md) documents provider coverage and intentional omissions.
+[UPGRADING.md](docs/UPGRADING.md) for compatibility and live acceptance checks.
+The [architecture guide](docs/ARCHITECTURE.md) explains resource ownership and omissions.
+The [generated schema report](docs/SCHEMA.md) lists the provider fields.
 
 ## Authors
 
