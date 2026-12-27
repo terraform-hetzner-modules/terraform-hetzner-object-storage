@@ -5,7 +5,14 @@ CI covers Terraform 1.7.5/1.16.6 and OpenTofu 1.8.8/1.13.1.
 Commit the consuming root's dependency lock file. Review provider changes and Hetzner S3 compatibility
 before upgrading; provider schema support is not proof of backend support.
 
+Document changes to requirements, inputs, defaults, outputs and resource addresses.
+Release incompatible changes in a new major version. Provide `moved` blocks or migration instructions when addresses change.
+
 ## Checks
+
+CI discovers configurations and test suites from tracked files. Stage new files before checking discovery.
+Repeat initialization, validation and testing with OpenTofu. Terraform can silently discard unknown object properties.
+Check property names against the generated input documentation.
 
 Run `pre-commit run --all-files`, `terraform init -backend=false`, `terraform validate`, and
 `terraform test`. Initialize/validate both examples and `tests/setup` separately. Native tests mock
@@ -20,15 +27,15 @@ are provider-managed/import identifiers rather than creation inputs.
 
 ## Deliberate schema restrictions
 
-| Resource field | Reason |
-| -------------- | ------ |
-| `minio_s3_bucket.acl` | Fixed private creation baseline; public/custom access has a single policy resource owner. |
-| `minio_s3_bucket.quota` | Uses the MinIO admin API, unavailable on Hetzner. |
-| `minio_s3_bucket.tags` | Bucket tagging is unsupported by Hetzner; examples disable provider tagging operations. |
-| Versioning `exclude_folders`, `excluded_prefixes` | MinIO-specific extensions to S3 versioning. |
-| Lifecycle `transition`, `noncurrent_version_transition` | Hetzner does not expose storage-class transitions. |
-| Lifecycle `newer_noncurrent_versions` | Hetzner only supports `NoncurrentDays` for noncurrent expiration. |
-| Object lock `object_lock_enabled` | Always Enabled when default retention is managed; locking is a creation-time bucket choice. |
+| Resource field                                          | Reason                                                                                      |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `minio_s3_bucket.acl`                                   | Fixed private creation baseline; public/custom access has a single policy resource owner.   |
+| `minio_s3_bucket.quota`                                 | Uses the MinIO admin API, unavailable on Hetzner.                                           |
+| `minio_s3_bucket.tags`                                  | Bucket tagging is unsupported by Hetzner; examples disable provider tagging operations.     |
+| Versioning `exclude_folders`, `excluded_prefixes`       | MinIO-specific extensions to S3 versioning.                                                 |
+| Lifecycle `transition`, `noncurrent_version_transition` | Hetzner does not expose storage-class transitions.                                          |
+| Lifecycle `newer_noncurrent_versions`                   | Hetzner only supports `NoncurrentDays` for noncurrent expiration.                           |
+| Object lock `object_lock_enabled`                       | Always Enabled when default retention is managed; locking is a creation-time bucket choice. |
 
 No credential/IAM/admin, encryption, replication, notification, quota, or redundant retention/anonymous
 access resources are wrapped. Lifecycle filters still support object tags; this is distinct from

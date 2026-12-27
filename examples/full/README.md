@@ -3,12 +3,12 @@
 This example explicitly configures every root-module input and nested field. It uses separate buckets
 and rules for mutually exclusive settings, so the configuration can be planned as a whole.
 
-| Bucket | Use case |
-| ------ | -------- |
-| `documents` | Derives its name from the map key and inherits every shared setting, including seven-day retention. |
-| `archive` | Overrides every settings group, with an exact name, one-year retention, and custom operation timeouts. |
-| `downloads` | Public object downloads, suspended versioning, and explicit opt-outs from inherited settings. |
-| `temporary` | Provider-generated name, optional configuration disabled, and force deletion of disposable content. |
+| Bucket      | Use case                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------ |
+| `documents` | Derives its name from the map key and inherits every shared setting, including seven-day retention.    |
+| `archive`   | Overrides every settings group, with an exact name, one-year retention, and custom operation timeouts. |
+| `downloads` | Public object downloads, suspended versioning, and explicit opt-outs from inherited settings.          |
+| `temporary` | Provider-generated name, optional configuration disabled, and force deletion of disposable content.    |
 
 The `defaults` and `archive` blocks both show all settings fields. Their lifecycle rules separately
 demonstrate prefix, tag, size, and combined filters; expiration by days/date/delete marker; noncurrent
